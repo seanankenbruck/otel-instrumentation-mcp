@@ -19,8 +19,8 @@ import os
 from typing import Optional
 
 from opentelemetry import trace, metrics
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.requests import RequestsInstrumentor
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
@@ -97,7 +97,9 @@ class TelemetryConfig:
         tracer_provider = TracerProvider(resource=resource)
 
         # Create OTLP span exporter
-        span_exporter = OTLPSpanExporter(endpoint=self.otlp_endpoint)
+        # Let the exporter read configuration from environment variables automatically
+        # This includes OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS, etc.
+        span_exporter = OTLPSpanExporter()
 
         # Add batch span processor
         span_processor = BatchSpanProcessor(span_exporter)
@@ -112,7 +114,9 @@ class TelemetryConfig:
     def _setup_metrics(self, resource: Resource) -> None:
         """Configure OpenTelemetry metrics."""
         # Create metric exporter
-        metric_exporter = OTLPMetricExporter(endpoint=self.otlp_endpoint)
+        # Let the exporter read configuration from environment variables automatically
+        # This includes OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS, etc.
+        metric_exporter = OTLPMetricExporter()
 
         # Create metric reader
         metric_reader = PeriodicExportingMetricReader(

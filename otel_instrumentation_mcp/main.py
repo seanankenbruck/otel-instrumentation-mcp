@@ -21,6 +21,15 @@ import os
 import signal
 import sys
 import uvicorn
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+# This should happen before any other imports that use environment variables
+env_file = Path(__file__).parent.parent / ".env"
+if env_file.exists():
+    load_dotenv(env_file, override=True)
+    logging.info(f"Loaded environment variables from {env_file}")
 from fastmcp import FastMCP
 from fastapi import FastAPI
 from starlette.routing import Mount, Route
